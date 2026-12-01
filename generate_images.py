@@ -127,6 +127,8 @@ async def main() -> None:
             exclude_langs=exclude_langs,
             consider_forked_repos=consider_forked_repos,
         )
+        # Finish shared repository aggregation before rendering either card.
+        await s.get_stats()
         await asyncio.gather(generate_languages(s), generate_overview(s))
 
 
