@@ -136,9 +136,7 @@ class Queries(object):
       }}
       nodes {{
         nameWithOwner
-        stargazers {{
-          totalCount
-        }}
+        stargazerCount
         forkCount
         languages(first: 10, orderBy: {{field: SIZE, direction: DESC}}) {{
           edges {{
@@ -172,9 +170,7 @@ class Queries(object):
       }}
       nodes {{
         nameWithOwner
-        stargazers {{
-          totalCount
-        }}
+        stargazerCount
         forkCount
         languages(first: 10, orderBy: {{field: SIZE, direction: DESC}}) {{
           edges {{
@@ -308,6 +304,8 @@ Languages:
                 )
             )
             raw_results = raw_results if raw_results is not None else {}
+            for error in raw_results.get("errors", []):
+                print("GraphQL field unavailable:", error.get("type", "unknown"), error.get("path", []))
 
             if not (raw_results.get("data") or {}).get("viewer"):
                 raise RuntimeError("GitHub did not return profile data. Check ACCESS_TOKEN validity and repository access.")
@@ -349,7 +347,7 @@ Languages:
                 if name in self._repos or name in self._exclude_repos:
                     continue
                 self._repos.add(name)
-                self._stargazers += repo.get("stargazers").get("totalCount", 0)
+                self._stargazers += repo.get("stargazerCount", 0)
                 self._forks += repo.get("forkCount", 0)
 
                 for lang in repo.get("languages", {}).get("edges", []):
