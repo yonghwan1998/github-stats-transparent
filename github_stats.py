@@ -309,6 +309,9 @@ Languages:
             )
             raw_results = raw_results if raw_results is not None else {}
 
+            if not (raw_results.get("data") or {}).get("viewer"):
+                raise RuntimeError("GitHub did not return profile data. Check ACCESS_TOKEN validity and repository access.")
+
             self._name = raw_results.get("data", {}).get("viewer", {}).get("name", None)
             if self._name is None:
                 self._name = (
@@ -331,12 +334,17 @@ Languages:
                 repos += contrib_repos.get("nodes", [])
             else:
                 for repo in contrib_repos.get("nodes", []):
+                    # Fine-grained tokens may return null for inaccessible repositories.
+                    if not isinstance(repo, dict):
+                        continue
                     name = repo.get("nameWithOwner")
                     if name in self._ignored_repos or name in self._exclude_repos:
                         continue
                     self._ignored_repos.add(name)
 
             for repo in repos:
+                if not isinstance(repo, dict):
+                    continue
                 name = repo.get("nameWithOwner")
                 if name in self._repos or name in self._exclude_repos:
                     continue
